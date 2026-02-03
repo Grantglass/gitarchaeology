@@ -333,6 +333,9 @@ class GitHistoryExtractor:
 
         Convenience method for closure analysis.
 
+        IMPORTANT: Raw exits include data artifacts (cleanup, duplicates, etc.).
+        Use validators.ClosureValidator to filter before analysis.
+
         Args:
             max_commits: Maximum commits to process.
 
@@ -344,6 +347,27 @@ class GitHistoryExtractor:
             e for e in all_events
             if e.change_type in (ChangeType.EXIT, ChangeType.STATUS_CHANGE)
         ]
+
+    def get_commit_messages(
+        self,
+        max_commits: Optional[int] = None,
+    ) -> Dict[str, str]:
+        """
+        Retrieve commit messages for validation purposes.
+
+        Args:
+            max_commits: Maximum commits to process.
+
+        Returns:
+            Dict mapping commit SHA to commit message.
+        """
+        if not self.repo:
+            raise RuntimeError("Repository not initialized.")
+
+        messages = {}
+        for commit, _ in self.iter_commits_for_file(max_commits):
+            messages[commit.hexsha] = commit.message
+        return messages
 
     def get_snapshot_at_date(
         self,
